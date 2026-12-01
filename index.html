@@ -1,0 +1,706 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#12b8ad">
+<title>RoomTech | سامانه مدیریت کلاس آنلاین</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800&display=swap');
+
+:root{
+ --primary:#10b9ad;--primary2:#087f79;--accent:#f4c542;
+ --bg:#f3f7f8;--surface:#fff;--surface2:#f7fafb;
+ --text:#192c36;--muted:#758690;--border:#e4ecee;
+ --danger:#e45d68;--success:#1ca779;--warning:#e5a52b;
+ --shadow:0 8px 28px rgba(27,65,75,.07);
+ --radius:17px;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:'Vazirmatn',Tahoma,sans-serif}
+body.dark{--bg:#10191e;--surface:#19272e;--surface2:#213139;--text:#edf5f5;--muted:#9aadb4;--border:#30434b;--shadow:0 8px 28px #0003}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+.app{min-height:100vh;display:flex}
+.sidebar{width:255px;background:var(--surface);border-left:1px solid var(--border);padding:20px 14px;display:flex;flex-direction:column;position:fixed;right:0;top:0;bottom:0;z-index:20;transition:.25s}
+.brand{display:flex;align-items:center;gap:11px;padding:8px 9px 23px;border-bottom:1px solid var(--border)}
+.brand img{width:48px;height:48px;object-fit:contain;border-radius:12px}
+.brand-mark{width:48px;height:48px;border-radius:14px;background:var(--primary);display:grid;place-items:center;color:white;font-size:23px;font-weight:800}
+.brand h2{margin:0;font-size:19px;letter-spacing:.3px}
+.brand small{display:block;color:var(--muted);font-size:11px}
+.nav-title{font-size:11px;color:var(--muted);padding:22px 12px 8px}
+.nav button{width:100%;border:0;background:transparent;color:var(--muted);padding:12px 13px;border-radius:12px;text-align:right;display:flex;align-items:center;gap:12px;margin:3px 0;font-size:13px}
+.nav button:hover,.nav button.active{background:color-mix(in srgb,var(--primary) 12%,transparent);color:var(--primary2);font-weight:700}
+.nav .ico{font-size:18px;width:23px;text-align:center}
+.sidebar-bottom{margin-top:auto;border-top:1px solid var(--border);padding-top:14px}
+.main{margin-right:255px;width:calc(100% - 255px);min-height:100vh}
+.topbar{height:76px;background:var(--surface);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 28px;position:sticky;top:0;z-index:10}
+.topbar h1{font-size:18px;margin:0}
+.top-actions{display:flex;align-items:center;gap:10px}
+.icon-btn{border:1px solid var(--border);background:var(--surface2);color:var(--text);border-radius:11px;padding:9px 12px}
+.user-chip{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted)}
+.avatar{width:34px;height:34px;border-radius:50%;background:var(--primary);color:white;display:grid;place-items:center;font-weight:700}
+.content{padding:27px;max-width:1500px;margin:auto}
+.page{display:none}.page.active{display:block}
+.page-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:22px;flex-wrap:wrap}
+.page-heading h2{font-size:21px;margin:0 0 4px}
+.page-heading p{font-size:12px;color:var(--muted);margin:0}
+.btn{border:0;border-radius:11px;padding:10px 16px;font-size:12px;font-weight:600;display:inline-flex;align-items:center;gap:7px;justify-content:center}
+.btn-primary{background:var(--primary);color:white}
+.btn-primary:hover{background:var(--primary2)}
+.btn-soft{background:color-mix(in srgb,var(--primary) 12%,var(--surface));color:var(--primary2)}
+.btn-danger{background:#ffeaec;color:#c83e4b}
+.btn-muted{background:var(--surface2);border:1px solid var(--border);color:var(--text)}
+.btn-warning{background:#fff3d6;color:#9a6b0a}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.grid{display:grid;gap:16px}
+.stats{grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:20px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow)}
+.stat{display:flex;align-items:center;justify-content:space-between}
+.stat-label{color:var(--muted);font-size:12px}
+.stat-value{font-size:27px;font-weight:800;margin-top:8px}
+.stat-icon{width:45px;height:45px;border-radius:14px;display:grid;place-items:center;font-size:21px;background:color-mix(in srgb,var(--primary) 13%,transparent)}
+.panel-title{display:flex;align-items:center;justify-content:space-between;margin-bottom:15px;gap:10px}
+.panel-title h3{margin:0;font-size:15px}
+.panel-title small{color:var(--muted);font-size:11px}
+.two-col{grid-template-columns:1.35fr 1fr}
+.table-wrap{overflow:auto}
+table{width:100%;border-collapse:collapse;min-width:650px}
+th,td{text-align:right;padding:12px 10px;border-bottom:1px solid var(--border);font-size:12px;white-space:nowrap}
+th{color:var(--muted);font-weight:600;background:var(--surface2)}
+td{color:var(--text)}
+.empty{text-align:center;padding:35px 12px;color:var(--muted);font-size:13px}
+.empty .big{font-size:32px;margin-bottom:8px}
+.badge{display:inline-flex;align-items:center;padding:4px 9px;border-radius:20px;font-size:10px;font-weight:700}
+.green{background:#e2f7ed;color:#16865f}.red{background:#ffe9eb;color:#c33d4b}
+.yellow{background:#fff3d8;color:#a47712}.blue{background:#e5f1ff;color:#3478bd}
+.gray{background:#edf0f2;color:#64727a}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.field{display:flex;flex-direction:column;gap:6px}
+.field.full{grid-column:1/-1}
+.field label{font-size:11px;color:var(--muted);font-weight:600}
+.field input,.field select,.field textarea{width:100%;border:1px solid var(--border);background:var(--surface2);color:var(--text);padding:11px 12px;border-radius:10px;outline:none;font-size:12px}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--primary)}
+.field textarea{min-height:80px;resize:vertical}
+.actions{display:flex;gap:7px;flex-wrap:wrap}
+.toolbar{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin-bottom:15px}
+.search{max-width:280px;flex:1}
+.search input{width:100%;border:1px solid var(--border);background:var(--surface);color:var(--text);padding:10px 13px;border-radius:10px;font-size:12px}
+.notice{padding:13px 15px;border-radius:12px;background:#fff6df;color:#87620b;font-size:11px;line-height:2;margin-bottom:15px}
+.notice.info{background:#e7f6f7;color:#267b80}
+.notice.danger{background:#ffedef;color:#a73b48}
+.modal-backdrop{position:fixed;inset:0;background:#07151dcc;z-index:60;display:none;align-items:center;justify-content:center;padding:15px}
+.modal-backdrop.show{display:flex}
+.modal{width:min(600px,100%);max-height:90vh;overflow:auto;background:var(--surface);border-radius:18px;padding:22px;box-shadow:0 20px 70px #0004}
+.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+.modal-head h3{margin:0;font-size:17px}
+.close{border:0;background:var(--surface2);color:var(--text);border-radius:9px;padding:7px 11px}
+.modal-foot{display:flex;gap:8px;justify-content:flex-end;margin-top:18px}
+.login-screen{position:fixed;inset:0;background:var(--bg);z-index:100;display:none;align-items:center;justify-content:center;padding:20px}
+.login-screen.show{display:flex}
+.login-card{width:min(420px,100%);background:var(--surface);padding:30px;border:1px solid var(--border);border-radius:22px;box-shadow:var(--shadow)}
+.login-logo{text-align:center;margin-bottom:20px}
+.login-logo img{width:80px;height:80px;object-fit:contain}
+.login-logo h2{margin:8px 0 2px}
+.login-logo p{font-size:11px;color:var(--muted);margin:0}
+.login-card .field{margin:13px 0}
+.login-card .btn{width:100%;margin-top:10px}
+.setup-screen{position:fixed;inset:0;background:var(--bg);z-index:110;display:none;align-items:center;justify-content:center;padding:20px}
+.setup-screen.show{display:flex}
+.setup-card{width:min(500px,100%);background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:25px;box-shadow:var(--shadow)}
+.setup-card h2{margin-top:0}
+.setup-card p{color:var(--muted);font-size:12px;line-height:2}
+.class-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.class-card{position:relative;overflow:hidden}
+.class-card:before{content:"";position:absolute;top:0;right:0;left:0;height:4px;background:var(--primary)}
+.class-card h3{font-size:15px;margin:7px 0}
+.class-card p{font-size:11px;color:var(--muted);line-height:2}
+.class-meta{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0}
+.session-layout{display:grid;grid-template-columns:1fr 280px;gap:15px}
+.video-stage{background:#101b22;border-radius:17px;min-height:330px;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;color:#fff}
+.video-stage video{width:100%;height:100%;object-fit:contain;position:absolute;inset:0}
+.video-placeholder{text-align:center;z-index:1}
+.video-placeholder .camera{font-size:48px}
+.video-placeholder p{font-size:12px;color:#c0d0d5}
+.stage-controls{display:flex;justify-content:center;gap:9px;flex-wrap:wrap;margin-top:12px}
+.control{border:1px solid var(--border);background:var(--surface2);color:var(--text);padding:10px 13px;border-radius:12px;font-size:12px}
+.control.on{background:var(--primary);color:white}
+.session-side{display:flex;flex-direction:column;gap:12px}
+.chat-box{height:190px;overflow:auto;background:var(--surface2);border-radius:10px;padding:10px;font-size:11px}
+.chat-line{padding:7px;border-bottom:1px solid var(--border)}
+.chat-send{display:flex;gap:6px;margin-top:8px}
+.chat-send input{min-width:0;flex:1;padding:9px;border-radius:9px;border:1px solid var(--border);background:var(--surface2);color:var(--text)}
+.theme-options{display:flex;gap:10px;flex-wrap:wrap}
+.theme-option{border:2px solid var(--border);border-radius:12px;padding:12px;min-width:125px;background:var(--surface);color:var(--text);font-size:11px}
+.theme-option.active{border-color:var(--primary)}
+.theme-dot{display:inline-block;width:13px;height:13px;border-radius:50%;margin-left:4px;vertical-align:middle}
+.progress{height:8px;background:var(--surface2);border-radius:10px;overflow:hidden}
+.progress span{height:100%;display:block;background:var(--primary)}
+.mobile-menu{display:none}
+.toast{position:fixed;bottom:22px;left:22px;background:#172b32;color:white;padding:12px 18px;border-radius:12px;font-size:12px;z-index:200;box-shadow:var(--shadow);opacity:0;transform:translateY(15px);transition:.25s;pointer-events:none}
+.toast.show{opacity:1;transform:translateY(0)}
+.file-label{display:inline-flex;align-items:center;gap:7px}
+.hidden{display:none!important}
+@media(max-width:1050px){.stats{grid-template-columns:repeat(2,1fr)}.class-grid{grid-template-columns:repeat(2,1fr)}.two-col{grid-template-columns:1fr}}
+@media(max-width:760px){
+ .sidebar{transform:translateX(100%);width:270px}.sidebar.open{transform:translateX(0)}
+ .main{margin-right:0;width:100%}.mobile-menu{display:inline-flex}
+ .topbar{padding:0 14px;height:65px}.content{padding:16px}
+ .stats{gap:10px}.stat-value{font-size:22px}
+ .class-grid{grid-template-columns:1fr}
+ .session-layout{grid-template-columns:1fr}
+ .form-grid{grid-template-columns:1fr}
+ .field.full{grid-column:auto}
+ .topbar h1{font-size:15px}
+}
+</style>
+</head>
+<body>
+
+<div class="app" id="app">
+<aside class="sidebar" id="sidebar">
+ <div class="brand">
+  <img id="sideLogo" src="file:///storage/emulated/0/Android/data/com.fazil.htmleditor/files/Documents/Roomtech%20/media/images/file_00000000513081f4b9a89b88bc65f7c1.png" onerror="this.style.display='none';document.getElementById('brandFallback').style.display='grid'">
+  <div class="brand-mark" id="brandFallback" style="display:none">R</div>
+  <div><h2>RoomTech</h2><small>آموزش، ارتباط، مدیریت</small></div>
+ </div>
+ <div class="nav-title">منوی اصلی</div>
+ <nav class="nav">
+  <button class="active" data-page="dashboard"><span class="ico">▦</span>داشبورد</button>
+  <button data-page="classes"><span class="ico">▣</span>مدیریت کلاس‌ها</button>
+  <button data-page="users"><span class="ico">♙</span>مدیریت کاربران</button>
+  <button data-page="live"><span class="ico">◉</span>محیط کلاس آنلاین</button>
+  <button data-page="attendance"><span class="ico">◷</span>حضور و غیاب</button>
+  <button data-page="reports"><span class="ico">▤</span>گزارش‌ها و تحلیل</button>
+  <button data-page="import"><span class="ico">⇧</span>ورود اطلاعات اکسل</button>
+ </nav>
+ <div class="nav-title">سامانه</div>
+ <nav class="nav">
+  <button data-page="settings"><span class="ico">⚙</span>تنظیمات</button>
+ </nav>
+ <div class="sidebar-bottom">
+  <button class="nav" style="width:100%;border:0;background:transparent;text-align:right;padding:10px;color:var(--muted)" onclick="logout()">↪ خروج از حساب</button>
+ </div>
+</aside>
+
+<main class="main">
+ <header class="topbar">
+  <div style="display:flex;align-items:center;gap:12px">
+   <button class="icon-btn mobile-menu" onclick="toggleSidebar()">☰</button>
+   <div><h1 id="pageTitle">داشبورد مدیریتی</h1><small style="font-size:10px;color:var(--muted)">سامانه مدیریت کلاس آنلاین روم‌تک</small></div>
+  </div>
+  <div class="top-actions">
+   <button class="icon-btn" onclick="toggleTheme()" title="تغییر حالت نمایش">◐</button>
+   <div class="user-chip"><div class="avatar" id="topAvatar">R</div><span id="topUser">کاربر</span></div>
+  </div>
+ </header>
+
+ <div class="content">
+  <section class="page active" id="page-dashboard">
+   <div class="page-heading"><div><h2>داشبورد مدیریتی</h2><p>نمای کلی وضعیت سامانه RoomTech</p></div><span class="badge green">سامانه فعال</span></div>
+   <div class="grid stats">
+    <div class="card stat"><div><div class="stat-label">کل کاربران</div><div class="stat-value" id="statUsers">۰</div></div><div class="stat-icon">♙</div></div>
+    <div class="card stat"><div><div class="stat-label">کلاس‌های تعریف‌شده</div><div class="stat-value" id="statClasses">۰</div></div><div class="stat-icon">▣</div></div>
+    <div class="card stat"><div><div class="stat-label">حضورهای ثبت‌شده</div><div class="stat-value" id="statAttendance">۰</div></div><div class="stat-icon">◷</div></div>
+    <div class="card stat"><div><div class="stat-label">کاربران حاضر در کلاس</div><div class="stat-value" id="statOnline">۰</div></div><div class="stat-icon">◉</div></div>
+   </div>
+   <div class="grid two-col">
+    <div class="card">
+     <div class="panel-title"><h3>آخرین کلاس‌ها</h3><button class="btn btn-soft" onclick="showPage('classes')">مشاهده همه</button></div>
+     <div id="dashboardClasses" class="empty"><div class="big">▣</div>هنوز کلاسی ایجاد نشده است.</div>
+    </div>
+    <div class="card">
+     <div class="panel-title"><h3>وضعیت فعالیت</h3><small>نمای کلی سامانه</small></div>
+     <div style="display:grid;gap:17px">
+      <div><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:7px"><span>کاربران تعریف‌شده</span><b id="dashUserCount">۰</b></div><div class="progress"><span id="userProgress" style="width:0%"></span></div></div>
+      <div><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:7px"><span>کلاس‌های ایجادشده</span><b id="dashClassCount">۰</b></div><div class="progress"><span id="classProgress" style="width:0%"></span></div></div>
+      <div class="notice info" style="margin:0">این نسخه برای ارزیابی رابط کاربری و فرایندهای مدیریتی طراحی شده است. اطلاعات فقط در همین مرورگر ذخیره می‌شوند.</div>
+     </div>
+    </div>
+   </div>
+   <div class="card" style="margin-top:16px">
+    <div class="panel-title"><h3>رویدادهای اخیر</h3><small>فعالیت‌های ثبت‌شده</small></div>
+    <div id="recentEvents" class="empty">هنوز رویدادی ثبت نشده است.</div>
+   </div>
+  </section>
+
+  <section class="page" id="page-classes">
+   <div class="page-heading"><div><h2>مدیریت کلاس‌ها</h2><p>ایجاد، ویرایش و مدیریت کلاس‌های آموزشی</p></div><button class="btn btn-primary" onclick="openClassModal()">＋ ایجاد کلاس جدید</button></div>
+   <div class="toolbar"><div class="search"><input id="classSearch" placeholder="جست‌وجوی کلاس..." oninput="renderClasses()"></div><select id="classFilter" onchange="renderClasses()" class="icon-btn"><option value="">همه انواع کلاس</option><option value="interactive">کلاس تعاملی زنده</option><option value="webinar">وبینار</option><option value="stream">پخش یک‌طرفه</option><option value="private">کلاس خصوصی</option><option value="group">کلاس گروهی</option></select></div>
+   <div id="classList" class="grid class-grid"></div>
+  </section>
+
+  <section class="page" id="page-users">
+   <div class="page-heading"><div><h2>مدیریت کاربران</h2><p>تعریف حساب، تعیین نقش و تخصیص به کلاس</p></div><button class="btn btn-primary" onclick="openUserModal()">＋ افزودن کاربر</button></div>
+   <div class="toolbar"><div class="search"><input id="userSearch" placeholder="جست‌وجوی نام یا نام کاربری..." oninput="renderUsers()"></div><select id="roleFilter" class="icon-btn" onchange="renderUsers()"><option value="">همه نقش‌ها</option><option value="admin">مدیر</option><option value="teacher">معلم</option><option value="student">دانش‌آموز</option><option value="observer">ناظر</option></select></div>
+   <div class="card"><div class="table-wrap"><table><thead><tr><th>نام نمایشی</th><th>نام کاربری</th><th>نقش</th><th>کلاس‌ها</th><th>وضعیت</th><th>عملیات</th></tr></thead><tbody id="usersTable"></tbody></table></div></div>
+  </section>
+
+  <section class="page" id="page-live">
+   <div class="page-heading"><div><h2>محیط کلاس آنلاین</h2><p>پیش‌نمایش محیط آموزشی و ابزارهای کلاس</p></div><select id="liveClassSelect" class="icon-btn" onchange="selectLiveClass()"><option value="">انتخاب کلاس</option></select></div>
+   <div class="notice info">این نسخه به سرور استریم متصل نیست. دوربین و اشتراک صفحه فقط پیش‌نمایش محلی دارند و برای ارتباط واقعی چندنفره باید در مرحله بعد سرور رسانه‌ای اضافه شود.</div>
+   <div class="session-layout">
+    <div>
+     <div class="video-stage" id="videoStage">
+      <div class="video-placeholder" id="videoPlaceholder"><div class="camera">▣</div><h3 id="stageTitle">محیط کلاس RoomTech</h3><p>پس از انتخاب کلاس، جلسه را آغاز کنید.</p></div>
+      <video id="localVideo" autoplay playsinline muted class="hidden"></video>
+     </div>
+     <div class="stage-controls">
+      <button class="control" onclick="toggleCamera()">📷 دوربین</button>
+      <button class="control" onclick="toggleMic()">🎙 میکروفون</button>
+      <button class="control" onclick="shareScreen()">▧ اشتراک صفحه</button>
+      <button class="control" onclick="startSession()">▶ شروع جلسه</button>
+      <button class="control" onclick="endSession()">■ پایان جلسه</button>
+     </div>
+     <div class="card" style="margin-top:15px">
+      <div class="panel-title"><h3>ابزارهای آموزشی</h3><small>نمایش رابط کاربری</small></div>
+      <div class="grid" style="grid-template-columns:repeat(3,1fr);gap:9px">
+       <button class="control" onclick="demoTool('تخته سفید')">✎ تخته سفید</button>
+       <button class="control" onclick="demoTool('آزمون')">☷ آزمون</button>
+       <button class="control" onclick="demoTool('نظرسنجی')">◉ نظرسنجی</button>
+       <button class="control" onclick="demoTool('اتاق گروهی')">♧ اتاق گروهی</button>
+       <button class="control" onclick="demoTool('فایل‌های آموزشی')">▤ فایل آموزشی</button>
+       <button class="control" onclick="demoTool('ضبط جلسه')">● ضبط جلسه</button>
+      </div>
+     </div>
+    </div>
+    <div class="session-side">
+     <div class="card">
+      <div class="panel-title"><h3>وضعیت جلسه</h3><span class="badge gray" id="sessionBadge">شروع نشده</span></div>
+      <p style="font-size:12px;color:var(--muted)" id="sessionClassName">کلاسی انتخاب نشده است.</p>
+      <div style="font-size:11px;color:var(--muted)">وضعیت دوربین: <b id="camStatus">خاموش</b></div>
+      <div style="font-size:11px;color:var(--muted);margin-top:8px">وضعیت میکروفون: <b id="micStatus">خاموش</b></div>
+     </div>
+     <div class="card">
+      <div class="panel-title"><h3>گفت‌وگوی کلاس</h3><small>محلی / آزمایشی</small></div>
+      <div class="chat-box" id="chatBox"><div style="color:var(--muted)">پیامی وجود ندارد.</div></div>
+      <div class="chat-send"><input id="chatInput" placeholder="پیام خود را بنویسید..."><button class="btn btn-primary" onclick="sendChat()">ارسال</button></div>
+     </div>
+     <div class="card">
+      <div class="panel-title"><h3>شرکت‌کنندگان</h3></div>
+      <div id="participants" style="font-size:11px;color:var(--muted)">ابتدا یک کلاس انتخاب کنید.</div>
+     </div>
+    </div>
+   </div>
+  </section>
+
+  <section class="page" id="page-attendance">
+   <div class="page-heading"><div><h2>حضور و غیاب</h2><p>بررسی وضعیت حضور، اتصال و فعالیت تب کلاس</p></div><button class="btn btn-soft" onclick="exportAttendance()">⇩ خروجی CSV</button></div>
+   <div class="notice info">توجه: «تب کلاس در پس‌زمینه» به معنی خروج از کلاس نیست. کاربر همچنان ممکن است متصل و حاضر باشد؛ فقط صفحه کلاس در تب فعال مرورگر قرار ندارد. این شاخص اثبات نمی‌کند که فرد واقعاً به محتوای کلاس توجه می‌کند.</div>
+   <div class="toolbar"><select id="attendanceClass" class="icon-btn" onchange="renderAttendance()"><option value="">همه کلاس‌ها</option></select><input id="attendanceSearch" class="search" placeholder="جست‌وجوی کاربر..." oninput="renderAttendance()" style="padding:10px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:var(--text)"></div>
+   <div class="card"><div class="table-wrap"><table><thead><tr><th>کاربر</th><th>کلاس</th><th>وضعیت حضور</th><th>وضعیت تب</th><th>زمان ورود</th><th>مدت حضور</th><th>دستگاه و مرورگر</th></tr></thead><tbody id="attendanceTable"></tbody></table></div></div>
+  </section>
+
+  <section class="page" id="page-reports">
+   <div class="page-heading"><div><h2>گزارش‌ها و تحلیل</h2><p>آمار کلاس‌ها، کاربران و جلسات</p></div><button class="btn btn-soft" onclick="exportUsers()">⇩ خروجی کاربران</button></div>
+   <div class="grid stats">
+    <div class="card"><div class="stat-label">تعداد دانش‌آموزان</div><div class="stat-value" id="repStudents">۰</div></div>
+    <div class="card"><div class="stat-label">تعداد معلمان</div><div class="stat-value" id="repTeachers">۰</div></div>
+    <div class="card"><div class="stat-label">تعداد مدیران</div><div class="stat-value" id="repAdmins">۰</div></div>
+    <div class="card"><div class="stat-label">کل جلسات ثبت‌شده</div><div class="stat-value" id="repSessions">۰</div></div>
+   </div>
+   <div class="grid two-col">
+    <div class="card"><div class="panel-title"><h3>ترکیب کاربران</h3></div><div id="roleChart"></div></div>
+    <div class="card"><div class="panel-title"><h3>آمار کلاس‌ها</h3></div><div id="classAnalytics"></div></div>
+   </div>
+   <div class="card" style="margin-top:16px"><div class="panel-title"><h3>جزئیات وضعیت کاربران در کلاس</h3></div><div class="table-wrap"><table><thead><tr><th>نام کاربر</th><th>نقش</th><th>کلاس</th><th>آخرین وضعیت</th><th>دستگاه</th></tr></thead><tbody id="reportDetails"></tbody></table></div></div>
+  </section>
+
+  <section class="page" id="page-import">
+   <div class="page-heading"><div><h2>ورود اطلاعات از اکسل</h2><p>افزودن گروهی کاربران به سامانه</p></div></div>
+   <div class="notice">فایل اکسل باید دارای ستون‌هایی مانند username، display_name، role، class و password باشد. نام ستون‌ها به فارسی یا انگلیسی قابل تشخیص است. برای خواندن فایل Excel اتصال اینترنت و بارگذاری کتابخانه SheetJS لازم است؛ فایل CSV نیز قابل ورود است.</div>
+   <div class="card">
+    <h3 style="font-size:15px">انتخاب فایل</h3>
+    <div class="field" style="margin:15px 0"><label>فایل Excel یا CSV</label><input type="file" id="excelFile" accept=".xlsx,.xls,.csv"></div>
+    <div class="actions"><button class="btn btn-primary" onclick="readImportFile()">خواندن و پیش‌نمایش</button><button class="btn btn-muted" onclick="downloadTemplate()">دانلود الگوی CSV</button></div>
+    <div id="importPreview" style="margin-top:20px"></div>
+   </div>
+  </section>
+
+  <section class="page" id="page-settings">
+   <div class="page-heading"><div><h2>تنظیمات سامانه</h2><p>شخصی‌سازی ظاهر و اطلاعات RoomTech</p></div></div>
+   <div class="grid two-col">
+    <div class="card">
+     <div class="panel-title"><h3>قالب ظاهری</h3></div>
+     <div class="theme-options">
+      <button class="theme-option" onclick="setTheme('light-teal')"><span class="theme-dot" style="background:#10b9ad"></span> سفید و فیروزه‌ای</button>
+      <button class="theme-option" onclick="setTheme('dark-teal')"><span class="theme-dot" style="background:#10b9ad"></span> مشکی و فیروزه‌ای</button>
+      <button class="theme-option" onclick="setTheme('light-yellow')"><span class="theme-dot" style="background:#e5b72d"></span> سفید و زرد</button>
+      <button class="theme-option" onclick="setTheme('dark-yellow')"><span class="theme-dot" style="background:#e5b72d"></span> مشکی و زرد</button>
+     </div>
+    </div>
+    <div class="card">
+     <div class="panel-title"><h3>لوگوی سامانه</h3></div>
+     <img id="settingsLogo" style="width:90px;height:90px;object-fit:contain;border-radius:12px" src="file:///storage/emulated/0/Android/data/com.fazil.htmleditor/files/Documents/Roomtech%20/media/images/file_00000000513081f4b9a89b88bc65f7c1.png" onerror="this.style.display='none'">
+     <div class="field" style="margin-top:13px"><label>انتخاب تصویر لوگو از دستگاه</label><input type="file" id="logoUpload" accept="image/*" onchange="uploadLogo(event)"></div>
+    </div>
+   </div>
+   <div class="card" style="margin-top:16px">
+    <div class="panel-title"><h3>مدیریت داده‌های محلی</h3></div>
+    <p style="font-size:12px;color:var(--muted);line-height:2">اطلاعات این نسخه در حافظه مرورگر همین دستگاه نگهداری می‌شود. پاک‌کردن داده‌ها قابل بازگشت نیست. پیش از پاک‌سازی، خروجی اطلاعات را دریافت کنید.</p>
+    <div class="actions"><button class="btn btn-soft" onclick="backupData()">⇩ پشتیبان‌گیری</button><button class="btn btn-danger" onclick="clearData()">پاک‌سازی کامل اطلاعات</button></div>
+   </div>
+   <div class="card" style="margin-top:16px">
+    <div class="panel-title"><h3>مشخصات این نسخه</h3><span class="badge yellow">نسخه آزمایشی</span></div>
+    <p style="font-size:12px;line-height:2;color:var(--muted)">RoomTech UI Prototype<br>نسخه 1.0<br>بدون اتصال به سرور استریم<br>ذخیره‌سازی محلی مرورگر</p>
+   </div>
+  </section>
+ </div>
+</main>
+</div>
+
+<div class="modal-backdrop" id="modalBackdrop" onclick="if(event.target===this)closeModal()">
+ <div class="modal"><div class="modal-head"><h3 id="modalTitle">فرم</h3><button class="close" onclick="closeModal()">✕</button></div><div id="modalBody"></div><div class="modal-foot" id="modalFoot"></div></div>
+</div>
+
+<div class="setup-screen" id="setupScreen">
+ <div class="setup-card">
+  <div class="login-logo"><div class="brand-mark" style="margin:auto">R</div><h2>راه‌اندازی RoomTech</h2></div>
+  <p>برای شروع، حساب مدیر اصلی سامانه را ایجاد کنید. هیچ حساب کاربری از پیش تعریف نشده است.</p>
+  <form id="setupForm">
+   <div class="field"><label>نام نمایشی مدیر</label><input id="setupName" required placeholder="نام مدیر"></div>
+   <div class="field" style="margin-top:12px"><label>نام کاربری</label><input id="setupUsername" required autocomplete="username"></div>
+   <div class="field" style="margin-top:12px"><label>رمز عبور</label><input id="setupPassword" type="password" required minlength="4" autocomplete="new-password"></div>
+   <button class="btn btn-primary" style="width:100%;margin-top:17px">ایجاد مدیر و ورود</button>
+  </form>
+ </div>
+</div>
+
+<div class="login-screen" id="loginScreen">
+ <div class="login-card">
+  <div class="login-logo"><div class="brand-mark" style="margin:auto">R</div><h2>ورود به RoomTech</h2><p>سامانه مدیریت کلاس آنلاین</p></div>
+  <form id="loginForm">
+   <div class="field"><label>نام کاربری</label><input id="loginUsername" required autocomplete="username"></div>
+   <div class="field"><label>رمز عبور</label><input id="loginPassword" type="password" required autocomplete="current-password"></div>
+   <button class="btn btn-primary">ورود به سامانه</button>
+  </form>
+ </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const DBKEY='roomtech_demo_v1';
+let db={users:[],classes:[],attendance:[],events:[],sessions:[],settings:{theme:'light-teal',logo:''},chats:[]};
+let currentUser=null,selectedLiveClass='',sessionActive=false,mediaStream=null,screenStream=null,cameraOn=false,micOn=false,importRows=[];
+let heartbeatTimer=null;
+
+function loadDB(){
+ try{const x=JSON.parse(localStorage.getItem(DBKEY));if(x)db={...db,...x,settings:{...db.settings,...x.settings}}}catch(e){}
+}
+function saveDB(){localStorage.setItem(DBKEY,JSON.stringify(db));}
+function uid(){return 'rt_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,8)}
+function fa(n){return Number(n||0).toLocaleString('fa-IR')}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2800)}
+function logEvent(text){db.events.unshift({id:uid(),text,time:new Date().toISOString()});db.events=db.events.slice(0,100);saveDB()}
+function roleName(r){return {admin:'مدیر',teacher:'معلم',student:'دانش‌آموز',observer:'ناظر'}[r]||r}
+function classTypeName(t){return {interactive:'کلاس تعاملی زنده',webinar:'وبینار',stream:'پخش یک‌طرفه',private:'کلاس خصوصی',group:'کلاس گروهی'}[t]||t}
+function getClass(id){return db.classes.find(c=>c.id===id)}
+function getUser(id){return db.users.find(u=>u.id===id)}
+function formatTime(d){if(!d)return '—';return new Date(d).toLocaleString('fa-IR',{dateStyle:'short',timeStyle:'short'})}
+function duration(a,b){if(!a)return '—';let m=Math.max(0,Math.floor(((b?new Date(b):new Date())-new Date(a))/60000));return fa(Math.floor(m/60))+' ساعت و '+fa(m%60)+' دقیقه'}
+function deviceInfo(){
+ const ua=navigator.userAgent||'';let os='نامشخص',browser='نامشخص',device='رایانه';
+ if(/Android/i.test(ua)){os='Android';device='موبایل / تبلت'}
+ else if(/iPhone|iPad|iPod/i.test(ua)){os='iOS';device='موبایل / تبلت'}
+ else if(/Windows/i.test(ua))os='Windows';
+ else if(/Mac OS/i.test(ua))os='macOS';
+ else if(/Linux/i.test(ua))os='Linux';
+ if(/Edg/i.test(ua))browser='Edge';else if(/Chrome/i.test(ua))browser='Chrome';else if(/Firefox/i.test(ua))browser='Firefox';else if(/Safari/i.test(ua))browser='Safari';
+ return {os,browser,device,ua};
+}
+async function hashPassword(p){
+ if(window.crypto&&crypto.subtle){try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(p));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){}}
+ return 'local_'+btoa(unescape(encodeURIComponent(p)));
+}
+async function init(){
+ loadDB();applyTheme();
+ if(db.settings.logo){setLogoSrc(db.settings.logo)}
+ if(!db.users.some(u=>u.role==='admin')){document.getElementById('setupScreen').classList.add('show')}
+ else{document.getElementById('loginScreen').classList.add('show')}
+}
+document.getElementById('setupForm').addEventListener('submit',async e=>{
+ e.preventDefault();
+ const username=document.getElementById('setupUsername').value.trim();
+ if(db.users.some(u=>u.username===username)){toast('این نام کاربری قبلاً استفاده شده است');return}
+ const user={id:uid(),name:document.getElementById('setupName').value.trim(),username,pass:await hashPassword(document.getElementById('setupPassword').value),role:'admin',classes:[],created:new Date().toISOString()};
+ db.users.push(user);saveDB();document.getElementById('setupScreen').classList.remove('show');loginUser(user);toast('مدیر اصلی ایجاد شد');
+});
+document.getElementById('loginForm').addEventListener('submit',async e=>{
+ e.preventDefault();const username=document.getElementById('loginUsername').value.trim(),pass=await hashPassword(document.getElementById('loginPassword').value);
+ const user=db.users.find(u=>u.username===username&&u.pass===pass);
+ if(!user){toast('نام کاربری یا رمز عبور اشتباه است');return}
+ document.getElementById('loginScreen').classList.remove('show');loginUser(user);
+});
+function loginUser(u){
+ currentUser=u;document.getElementById('topUser').textContent=u.name;document.getElementById('topAvatar').textContent=(u.name||'R').charAt(0);
+ document.getElementById('app').style.display='flex';showPage('dashboard');refreshAll();logEvent('ورود کاربر '+u.name);
+}
+function logout(){
+ if(currentUser)logEvent('خروج کاربر '+currentUser.name);
+ currentUser=null;document.getElementById('loginScreen').classList.add('show');
+}
+function toggleSidebar(){document.getElementById('sidebar').classList.toggle('open')}
+const pageTitles={dashboard:'داشبورد مدیریتی',classes:'مدیریت کلاس‌ها',users:'مدیریت کاربران',live:'محیط کلاس آنلاین',attendance:'حضور و غیاب',reports:'گزارش‌ها و تحلیل',import:'ورود اطلاعات اکسل',settings:'تنظیمات سامانه'};
+function showPage(p){
+ document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));
+ document.getElementById('page-'+p).classList.add('active');
+ document.querySelectorAll('.nav button[data-page]').forEach(x=>x.classList.toggle('active',x.dataset.page===p));
+ document.getElementById('pageTitle').textContent=pageTitles[p]||p;
+ document.getElementById('sidebar').classList.remove('open');
+ if(p==='dashboard')renderDashboard();if(p==='classes')renderClasses();if(p==='users')renderUsers();
+ if(p==='attendance')renderAttendance();if(p==='reports')renderReports();if(p==='live')refreshLiveSelect();
+}
+document.querySelectorAll('.nav button[data-page]').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.page)));
+
+function refreshAll(){renderDashboard();renderClasses();renderUsers();refreshLiveSelect();renderAttendance();renderReports()}
+function renderDashboard(){
+ document.getElementById('statUsers').textContent=fa(db.users.length);
+ document.getElementById('statClasses').textContent=fa(db.classes.length);
+ document.getElementById('statAttendance').textContent=fa(db.attendance.length);
+ document.getElementById('statOnline').textContent=fa(db.attendance.filter(a=>a.active).length);
+ document.getElementById('dashUserCount').textContent=fa(db.users.length);
+ document.getElementById('dashClassCount').textContent=fa(db.classes.length);
+ document.getElementById('userProgress').style.width=Math.min(100,db.users.length*5)+'%';
+ document.getElementById('classProgress').style.width=Math.min(100,db.classes.length*10)+'%';
+ const c=document.getElementById('dashboardClasses');
+ if(!db.classes.length)c.innerHTML='<div class="empty"><div class="big">▣</div>هنوز کلاسی ایجاد نشده است.</div>';
+ else c.innerHTML='<div class="table-wrap"><table><thead><tr><th>نام کلاس</th><th>نوع</th><th>تعداد اعضا</th></tr></thead><tbody>'+db.classes.slice(0,5).map(x=>`<tr><td>${esc(x.name)}</td><td>${classTypeName(x.type)}</td><td>${fa(x.members.length)}</td></tr>`).join('')+'</tbody></table></div>';
+ const ev=document.getElementById('recentEvents');
+ ev.innerHTML=db.events.length?db.events.slice(0,6).map(x=>`<div style="display:flex;justify-content:space-between;gap:10px;padding:9px;border-bottom:1px solid var(--border);font-size:11px"><span>${esc(x.text)}</span><span style="color:var(--muted)">${formatTime(x.time)}</span></div>`).join(''):'هنوز رویدادی ثبت نشده است.';
+}
+function openModal(title,body,saveText,callback){
+ document.getElementById('modalTitle').textContent=title;document.getElementById('modalBody').innerHTML=body;
+ document.getElementById('modalFoot').innerHTML='<button class="btn btn-muted" onclick="closeModal()">انصراف</button><button class="btn btn-primary" id="modalSave">'+(saveText||'ذخیره')+'</button>';
+ document.getElementById('modalBackdrop').classList.add('show');document.getElementById('modalSave').onclick=callback;
+}
+function closeModal(){document.getElementById('modalBackdrop').classList.remove('show')}
+function openClassModal(id){
+ const old=id?getClass(id):null;
+ const body=`<div class="form-grid">
+ <div class="field full"><label>نام کلاس</label><input id="cName" value="${esc(old?.name||'')}" placeholder="عنوان کلاس"></div>
+ <div class="field"><label>نوع کلاس</label><select id="cType">${[['interactive','کلاس تعاملی زنده'],['webinar','وبینار'],['stream','پخش یک‌طرفه'],['private','کلاس خصوصی'],['group','کلاس گروهی']].map(([v,n])=>`<option value="${v}" ${old?.type===v?'selected':''}>${n}</option>`).join('')}</select></div>
+ <div class="field"><label>مدرس</label><select id="cTeacher"><option value="">بدون تخصیص</option>${db.users.filter(u=>u.role==='teacher').map(u=>`<option value="${u.id}" ${old?.teacher===u.id?'selected':''}>${esc(u.name)}</option>`).join('')}</select></div>
+ <div class="field full"><label>توضیحات کلاس</label><textarea id="cDesc">${esc(old?.desc||'')}</textarea></div>
+ <div class="field full"><label>افزودن دانش‌آموزان و ناظران</label><select id="cMembers" multiple size="5">${db.users.filter(u=>['student','observer'].includes(u.role)).map(u=>`<option value="${u.id}" ${old?.members.includes(u.id)?'selected':''}>${esc(u.name)} (${roleName(u.role)})</option>`).join('')}</select><small style="color:var(--muted)">برای انتخاب چند نفر، در رایانه Ctrl یا در موبایل انتخاب چندگانه را استفاده کنید.</small></div>
+ </div>`;
+ openModal(old?'ویرایش کلاس':'ایجاد کلاس جدید',body,'ذخیره کلاس',()=>{
+ const name=document.getElementById('cName').value.trim();if(!name){toast('نام کلاس را وارد کنید');return}
+ const members=[...document.getElementById('cMembers').selectedOptions].map(o=>o.value);
+ const obj={id:old?.id||uid(),name,type:document.getElementById('cType').value,teacher:document.getElementById('cTeacher').value,desc:document.getElementById('cDesc').value,members,created:old?.created||new Date().toISOString()};
+ if(old)db.classes=db.classes.map(c=>c.id===old.id?obj:c);else db.classes.push(obj);
+ db.users.forEach(u=>{u.classes=(u.classes||[]).filter(cid=>cid!==obj.id);if(members.includes(u.id))u.classes.push(obj.id);if(u.id===obj.teacher&&!u.classes.includes(obj.id))u.classes.push(obj.id)});
+ saveDB();closeModal();refreshAll();logEvent((old?'ویرایش':'ایجاد')+' کلاس '+name);toast('اطلاعات کلاس ذخیره شد');
+ });
+}
+function renderClasses(){
+ const q=(document.getElementById('classSearch')?.value||'').toLowerCase(),f=document.getElementById('classFilter')?.value||'';
+ const list=db.classes.filter(c=>c.name.toLowerCase().includes(q)&&(!f||c.type===f));
+ const el=document.getElementById('classList');
+ if(!list.length){el.innerHTML='<div class="card empty" style="grid-column:1/-1"><div class="big">▣</div>کلاسی مطابق جست‌وجو پیدا نشد.</div>';return}
+ el.innerHTML=list.map(c=>`<div class="card class-card"><div class="class-meta"><span class="badge blue">${classTypeName(c.type)}</span><span class="badge gray">${fa(c.members.length)} عضو</span></div><h3>${esc(c.name)}</h3><p>${esc(c.desc||'بدون توضیحات')}</p><p>مدرس: ${esc(getUser(c.teacher)?.name||'تعیین نشده')}</p><div class="actions"><button class="btn btn-primary" onclick="openLive('${c.id}')">ورود به کلاس</button><button class="btn btn-muted" onclick="openClassModal('${c.id}')">ویرایش</button><button class="btn btn-danger" onclick="deleteClass('${c.id}')">حذف</button></div></div>`).join('');
+}
+function deleteClass(id){if(!confirm('این کلاس حذف شود؟'))return;const c=getClass(id);db.classes=db.classes.filter(x=>x.id!==id);db.users.forEach(u=>u.classes=(u.classes||[]).filter(x=>x!==id));db.attendance=db.attendance.filter(a=>a.classId!==id);saveDB();logEvent('حذف کلاس '+c.name);refreshAll();toast('کلاس حذف شد')}
+function openUserModal(id){
+ const old=id?getUser(id):null;
+ const body=`<div class="form-grid">
+ <div class="field"><label>نام نمایشی</label><input id="uName" value="${esc(old?.name||'')}"></div>
+ <div class="field"><label>نام کاربری</label><input id="uUsername" value="${esc(old?.username||'')}"></div>
+ <div class="field"><label>نقش کاربر</label><select id="uRole">${[['admin','مدیر'],['teacher','معلم'],['student','دانش‌آموز'],['observer','ناظر']].map(([v,n])=>`<option value="${v}" ${old?.role===v?'selected':''}>${n}</option>`).join('')}</select></div>
+ <div class="field"><label>رمز عبور ${old?'(در صورت تغییر وارد کنید)':''}</label><input id="uPass" type="password" ${old?'':'required'}></div>
+ <div class="field full"><label>تخصیص کلاس</label><select id="uClasses" multiple size="5">${db.classes.map(c=>`<option value="${c.id}" ${old?.classes?.includes(c.id)?'selected':''}>${esc(c.name)}</option>`).join('')}</select></div>
+ </div>`;
+ openModal(old?'ویرایش کاربر':'افزودن کاربر',body,'ذخیره کاربر',async()=>{
+ const name=document.getElementById('uName').value.trim(),username=document.getElementById('uUsername').value.trim(),password=document.getElementById('uPass').value;
+ if(!name||!username){toast('نام و نام کاربری ضروری است');return}
+ if(db.users.some(u=>u.username===username&&u.id!==old?.id)){toast('نام کاربری تکراری است');return}
+ if(!old&&!password){toast('رمز عبور را وارد کنید');return}
+ const classes=[...document.getElementById('uClasses').selectedOptions].map(o=>o.value);
+ const obj={id:old?.id||uid(),name,username,role:document.getElementById('uRole').value,pass:password?await hashPassword(password):old.pass,classes,created:old?.created||new Date().toISOString()};
+ if(old)db.users=db.users.map(u=>u.id===old.id?obj:u);else db.users.push(obj);
+ db.classes.forEach(c=>{c.members=c.members.filter(x=>x!==obj.id);if(classes.includes(c.id)&&obj.role!=='teacher')c.members.push(obj.id);if(c.teacher===obj.id&&obj.role!=='teacher')c.teacher=''});
+ classes.forEach(cid=>{const c=getClass(cid);if(c&&obj.role==='teacher')c.teacher=obj.id});
+ saveDB();closeModal();refreshAll();logEvent((old?'ویرایش':'افزودن')+' کاربر '+name);toast('کاربر ذخیره شد');
+ });
+}
+function renderUsers(){
+ const q=(document.getElementById('userSearch')?.value||'').toLowerCase(),f=document.getElementById('roleFilter')?.value||'';
+ const list=db.users.filter(u=>(u.name.toLowerCase().includes(q)||u.username.toLowerCase().includes(q))&&(!f||u.role===f));
+ document.getElementById('usersTable').innerHTML=list.length?list.map(u=>`<tr><td>${esc(u.name)}</td><td>${esc(u.username)}</td><td>${roleName(u.role)}</td><td>${fa((u.classes||[]).length)}</td><td><span class="badge green">فعال</span></td><td><div class="actions"><button class="btn btn-muted" onclick="openUserModal('${u.id}')">ویرایش</button><button class="btn btn-danger" onclick="deleteUser('${u.id}')">حذف</button></div></td></tr>`).join(''):'<tr><td colspan="6" class="empty">کاربری ثبت نشده است.</td></tr>';
+}
+function deleteUser(id){const u=getUser(id);if(u.id===currentUser?.id){toast('حذف حسابی که با آن وارد شده‌اید ممکن نیست');return}if(!confirm('کاربر حذف شود؟'))return;db.users=db.users.filter(x=>x.id!==id);db.classes.forEach(c=>{c.members=c.members.filter(x=>x!==id);if(c.teacher===id)c.teacher=''});saveDB();logEvent('حذف کاربر '+u.name);refreshAll();toast('کاربر حذف شد')}
+
+function refreshLiveSelect(){
+ const s=document.getElementById('liveClassSelect');if(!s)return;const old=s.value;
+ s.innerHTML='<option value="">انتخاب کلاس</option>'+db.classes.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('');
+ if(getClass(old))s.value=old;
+}
+function selectLiveClass(){selectedLiveClass=document.getElementById('liveClassSelect').value;const c=getClass(selectedLiveClass);document.getElementById('sessionClassName').textContent=c?c.name:'کلاسی انتخاب نشده است';document.getElementById('stageTitle').textContent=c?c.name:'محیط کلاس RoomTech';renderParticipants()}
+function openLive(id){showPage('live');refreshLiveSelect();document.getElementById('liveClassSelect').value=id;selectLiveClass()}
+function renderParticipants(){
+ const c=getClass(selectedLiveClass);const el=document.getElementById('participants');
+ if(!c){el.textContent='ابتدا یک کلاس انتخاب کنید.';return}
+ const users=c.members.map(getUser).filter(Boolean);el.innerHTML=users.length?users.map(u=>`<div style="padding:7px;border-bottom:1px solid var(--border)">♙ ${esc(u.name)} <span style="color:var(--muted)">(${roleName(u.role)})</span></div>`).join(''):'هنوز عضوی به این کلاس تخصیص نیافته است.';
+}
+function startSession(){
+ const c=getClass(selectedLiveClass);if(!c){toast('ابتدا یک کلاس انتخاب کنید');return}
+ if(sessionActive){toast('جلسه در حال اجراست');return}
+ sessionActive=true;document.getElementById('sessionBadge').textContent='در حال اجرا';document.getElementById('sessionBadge').className='badge green';
+ db.sessions.push({id:uid(),classId:c.id,start:new Date().toISOString(),end:null});saveDB();logEvent('شروع جلسه '+c.name);toast('جلسه آزمایشی آغاز شد');
+}
+function endSession(){
+ if(!sessionActive){toast('جلسه فعالی وجود ندارد');return}
+ sessionActive=false;document.getElementById('sessionBadge').textContent='پایان‌یافته';document.getElementById('sessionBadge').className='badge gray';
+ const s=[...db.sessions].reverse().find(x=>!x.end);if(s)s.end=new Date().toISOString();saveDB();logEvent('پایان جلسه');toast('جلسه پایان یافت');
+}
+async function toggleCamera(){
+ if(cameraOn){if(mediaStream)mediaStream.getVideoTracks().forEach(t=>t.stop());cameraOn=false;updateMediaStatus();return}
+ try{mediaStream=await navigator.mediaDevices.getUserMedia({video:true,audio:false});document.getElementById('localVideo').srcObject=mediaStream;document.getElementById('localVideo').classList.remove('hidden');document.getElementById('videoPlaceholder').classList.add('hidden');cameraOn=true;updateMediaStatus()}
+ catch(e){toast('دسترسی به دوربین ممکن نشد. مجوز مرورگر و HTTPS را بررسی کنید.')}
+}
+async function toggleMic(){
+ if(micOn){if(mediaStream)mediaStream.getAudioTracks().forEach(t=>t.stop());micOn=false;updateMediaStatus();return}
+ try{const s=await navigator.mediaDevices.getUserMedia({audio:true});if(!mediaStream)mediaStream=s;else s.getAudioTracks().forEach(t=>mediaStream.addTrack(t));micOn=true;updateMediaStatus()}
+ catch(e){toast('دسترسی به میکروفون ممکن نشد')}
+}
+function updateMediaStatus(){
+ document.getElementById('camStatus').textContent=cameraOn?'روشن - پیش‌نمایش محلی':'خاموش';
+ document.getElementById('micStatus').textContent=micOn?'روشن - محلی':'خاموش';
+}
+async function shareScreen(){
+ if(!navigator.mediaDevices?.getDisplayMedia){toast('اشتراک صفحه در این مرورگر پشتیبانی نمی‌شود');return}
+ try{screenStream=await navigator.mediaDevices.getDisplayMedia({video:true});const v=document.getElementById('localVideo');v.srcObject=screenStream;v.classList.remove('hidden');document.getElementById('videoPlaceholder').classList.add('hidden');screenStream.getVideoTracks()[0].onended=()=>{screenStream=null;v.srcObject=mediaStream};toast('پیش‌نمایش اشتراک صفحه فعال شد')}
+ catch(e){toast('اشتراک صفحه لغو شد یا مجوز داده نشد')}
+}
+function demoTool(name){toast(name+' در نسخه نمایشی است؛ اتصال عملیاتی در مرحله توسعه فنی انجام می‌شود.')}
+function sendChat(){
+ const i=document.getElementById('chatInput'),v=i.value.trim();if(!v)return;
+ const box=document.getElementById('chatBox');if(box.textContent.includes('پیامی وجود ندارد'))box.innerHTML='';
+ const line=document.createElement('div');line.className='chat-line';line.textContent=(currentUser?.name||'کاربر')+': '+v;box.appendChild(line);box.scrollTop=box.scrollHeight;i.value='';
+}
+
+function createAttendance(userId,classId){
+ const existing=db.attendance.find(a=>a.userId===userId&&a.classId===classId&&a.active);if(existing)return;
+ const d=deviceInfo();db.attendance.push({id:uid(),userId,classId,join:new Date().toISOString(),leave:null,active:true,hidden:document.visibilityState==='hidden',hiddenSince:document.visibilityState==='hidden'?new Date().toISOString():null,device:d,heartbeat:new Date().toISOString()});saveDB();
+}
+function updateVisibility(){
+ if(!currentUser)return;
+ db.attendance.filter(a=>a.userId===currentUser.id&&a.active).forEach(a=>{
+  a.hidden=document.visibilityState==='hidden';
+  a.hiddenSince=a.hidden?(a.hiddenSince||new Date().toISOString()):null;
+  a.heartbeat=new Date().toISOString();
+ });
+ saveDB();renderAttendance();
+}
+document.addEventListener('visibilitychange',updateVisibility);
+window.addEventListener('focus',()=>{if(currentUser)updateVisibility()});
+window.addEventListener('blur',()=>{if(currentUser){db.attendance.filter(a=>a.userId===currentUser.id&&a.active).forEach(a=>{a.heartbeat=new Date().toISOString()});saveDB()}});
+if(heartbeatTimer)clearInterval(heartbeatTimer);
+heartbeatTimer=setInterval(()=>{
+ if(!currentUser)return;
+ db.attendance.filter(a=>a.userId===currentUser.id&&a.active).forEach(a=>a.heartbeat=new Date().toISOString());
+ saveDB();
+},15000);
+function renderAttendance(){
+ const cid=document.getElementById('attendanceClass')?.value||'',q=(document.getElementById('attendanceSearch')?.value||'').toLowerCase();
+ const sel=document.getElementById('attendanceClass'),old=sel.value;
+ sel.innerHTML='<option value="">همه کلاس‌ها</option>'+db.classes.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('');sel.value=old;
+ const rows=db.attendance.filter(a=>(!cid||a.classId===cid)&&((getUser(a.userId)?.name||'').toLowerCase().includes(q)));
+ document.getElementById('attendanceTable').innerHTML=rows.length?rows.slice().reverse().map(a=>{
+ const u=getUser(a.userId),c=getClass(a.classId),stale=a.active&&Date.now()-new Date(a.heartbeat).getTime()>60000;
+ return `<tr><td>${esc(u?.name||'کاربر حذف‌شده')}</td><td>${esc(c?.name||'کلاس حذف‌شده')}</td><td><span class="badge ${a.active&&!stale?'green':'gray'}">${a.active&&!stale?'حاضر / متصل':a.active?'اتصال نامشخص':'خارج‌شده'}</span></td><td><span class="badge ${a.hidden?'yellow':'blue'}">${a.hidden?'تب کلاس در پس‌زمینه':'تب کلاس فعال'}</span></td><td>${formatTime(a.join)}</td><td>${duration(a.join,a.leave)}</td><td>${esc(a.device?.device||'—')} / ${esc(a.device?.os||'—')} / ${esc(a.device?.browser||'—')}</td></tr>`;
+ }).join(''):'<tr><td colspan="7" class="empty">هنوز سابقه حضوری ثبت نشده است.</td></tr>';
+}
+function exportAttendance(){
+ const rows=[['کاربر','کلاس','وضعیت حضور','وضعیت تب','ورود','خروج','مدت','دستگاه','سیستم عامل','مرورگر']];
+ db.attendance.forEach(a=>{const u=getUser(a.userId),c=getClass(a.classId);rows.push([u?.name||'',c?.name||'',a.active?'حاضر':'خارج‌شده',a.hidden?'تب پس‌زمینه':'تب فعال',a.join,a.leave||'',duration(a.join,a.leave),a.device?.device,a.device?.os,a.device?.browser])});
+ downloadCSV(rows,'roomtech-attendance.csv');
+}
+function exportUsers(){downloadCSV([['نام','نام کاربری','نقش','تعداد کلاس'],...db.users.map(u=>[u.name,u.username,roleName(u.role),(u.classes||[]).length])],'roomtech-users.csv')}
+function downloadCSV(rows,name){
+ const csv='\uFEFF'+rows.map(r=>r.map(x=>'"'+String(x??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download=name;a.click();URL.revokeObjectURL(a.href);
+}
+function renderReports(){
+ const count=r=>db.users.filter(u=>u.role===r).length;
+ document.getElementById('repStudents').textContent=fa(count('student'));document.getElementById('repTeachers').textContent=fa(count('teacher'));document.getElementById('repAdmins').textContent=fa(count('admin'));document.getElementById('repSessions').textContent=fa(db.sessions.length);
+ const roles=[['دانش‌آموز',count('student')],['معلم',count('teacher')],['مدیر',count('admin')],['ناظر',count('observer')]],total=db.users.length||1;
+ document.getElementById('roleChart').innerHTML=roles.map(([n,v])=>`<div style="margin:13px 0"><div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:6px"><span>${n}</span><b>${fa(v)}</b></div><div class="progress"><span style="width:${v/total*100}%"></span></div></div>`).join('');
+ document.getElementById('classAnalytics').innerHTML=db.classes.length?db.classes.map(c=>`<div style="display:flex;justify-content:space-between;padding:10px;border-bottom:1px solid var(--border);font-size:11px"><span>${esc(c.name)}</span><b>${fa(c.members.length)} عضو</b></div>`).join(''):'<div class="empty">کلاسی وجود ندارد.</div>';
+ document.getElementById('reportDetails').innerHTML=db.attendance.length?db.attendance.slice().reverse().map(a=>`<tr><td>${esc(getUser(a.userId)?.name||'—')}</td><td>${roleName(getUser(a.userId)?.role)}</td><td>${esc(getClass(a.classId)?.name||'—')}</td><td>${a.active?(a.hidden?'تب پس‌زمینه':'تب فعال'):'خارج‌شده'}</td><td>${esc(a.device?.device||'—')} - ${esc(a.device?.browser||'—')}</td></tr>`).join(''):'<tr><td colspan="5" class="empty">داده‌ای برای گزارش وجود ندارد.</td></tr>';
+}
+
+function readImportFile(){
+ const file=document.getElementById('excelFile').files[0];if(!file){toast('ابتدا فایل را انتخاب کنید');return}
+ const reader=new FileReader();
+ reader.onload=e=>{
+  try{
+   let rows;
+   if(file.name.toLowerCase().endsWith('.csv'))rows=parseCSV(e.target.result);
+   else if(window.XLSX){const wb=XLSX.read(e.target.result,{type:'array'});rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{defval:''})}
+   else{toast('کتابخانه Excel بارگذاری نشده؛ فایل CSV را انتخاب کنید.');return}
+   importRows=rows.map(normalizeImportRow).filter(x=>x.username);
+   showImportPreview();
+  }catch(err){toast('خواندن فایل با خطا روبه‌رو شد')}
+ };
+ if(file.name.toLowerCase().endsWith('.csv'))reader.readAsText(file,'UTF-8');else reader.readAsArrayBuffer(file);
+}
+function parseCSV(txt){
+ const lines=txt.replace(/^\uFEFF/,'').split(/\r?\n/).filter(x=>x.trim());if(!lines.length)return [];
+ const parseLine=line=>{let out=[],s='',q=false;for(let i=0;i<line.length;i++){const c=line[i];if(c==='"'&&line[i+1]==='"'&&q){s+='"';i++}else if(c==='"')q=!q;else if(c===','&&!q){out.push(s);s=''}else s+=c}out.push(s);return out};
+ const h=parseLine(lines.shift()).map(x=>x.trim());return lines.map(l=>{const a=parseLine(l),o={};h.forEach((k,i)=>o[k]=a[i]||'');return o});
+}
+function normalizeImportRow(r){
+ const out={};Object.keys(r).forEach(k=>{const key=String(k).trim().toLowerCase();out[key]=r[k]});
+ const find=keys=>{for(const k of keys)if(out[k]!==undefined&&out[k]!=='')return String(out[k]).trim();return ''};
+ return {username:find(['username','user_name','نام کاربری','نام‌کاربری','کد کاربری']),name:find(['display_name','name','نام','نام و نام خانوادگی','نام نمایشی']),role:find(['role','نقش','نوع کاربر'])||'student',className:find(['class','کلاس','نام کلاس']),password:find(['password','pass','رمز','رمز عبور'])};
+}
+function showImportPreview(){
+ const el=document.getElementById('importPreview');
+ if(!importRows.length){el.innerHTML='<div class="empty">ردیف قابل ورود پیدا نشد. ستون نام کاربری را بررسی کنید.</div>';return}
+ el.innerHTML=`<div class="panel-title"><h3>پیش‌نمایش اطلاعات</h3><span class="badge blue">${fa(importRows.length)} ردیف</span></div><div class="table-wrap"><table><thead><tr><th>نام نمایشی</th><th>نام کاربری</th><th>نقش</th><th>کلاس</th></tr></thead><tbody>${importRows.slice(0,30).map(r=>`<tr><td>${esc(r.name)}</td><td>${esc(r.username)}</td><td>${esc(r.role)}</td><td>${esc(r.className)}</td></tr>`).join('')}</tbody></table></div><p style="font-size:11px;color:var(--muted)">برای جلوگیری از ورود ناخواسته، فقط ردیف‌هایی که نام کاربری دارند وارد می‌شوند. حساب‌های تکراری نادیده گرفته می‌شوند.</p><button class="btn btn-primary" onclick="confirmImport()">تأیید و ورود ${fa(importRows.length)} ردیف</button>`;
+}
+async function confirmImport(){
+ let added=0;
+ for(const r of importRows){
+  if(db.users.some(u=>u.username===r.username))continue;
+  const role=({'مدیر':'admin','معلم':'teacher','دانش‌آموز':'student','ناظر':'observer','admin':'admin','teacher':'teacher','student':'student','observer':'observer'})[r.role]||'student';
+  const c=db.classes.find(x=>x.name===r.className);
+  const pass=r.password||Math.random().toString(36).slice(2,10);
+  const u={id:uid(),name:r.name||r.username,username:r.username,role,pass:await hashPassword(pass),classes:c?[c.id]:[],created:new Date().toISOString()};
+  db.users.push(u);if(c&&role!=='teacher')c.members.push(u.id);if(c&&role==='teacher')c.teacher=u.id;added++;
+ }
+ saveDB();logEvent('ورود گروهی '+added+' کاربر');refreshAll();toast(fa(added)+' کاربر وارد شد');importRows=[];document.getElementById('importPreview').innerHTML='';
+}
+function downloadTemplate(){
+ downloadCSV([['username','display_name','role','class','password'],['','','student','','']],'roomtech-import-template.csv');
+}
+function uploadLogo(e){
+ const f=e.target.files[0];if(!f)return;const reader=new FileReader();reader.onload=()=>{db.settings.logo=reader.result;saveDB();setLogoSrc(reader.result);toast('لوگو ذخیره شد')};reader.readAsDataURL(f);
+}
+function setLogoSrc(src){
+ document.getElementById('sideLogo').src=src;document.getElementById('sideLogo').style.display='block';document.getElementById('brandFallback').style.display='none';
+ document.getElementById('settingsLogo').src=src;document.getElementById('settingsLogo').style.display='block';
+}
+function setTheme(t){db.settings.theme=t;saveDB();applyTheme();toast('قالب نمایش تغییر کرد')}
+function applyTheme(){
+ const t=db.settings.theme||'light-teal',dark=t.startsWith('dark'),yellow=t.endsWith('yellow');
+ document.body.classList.toggle('dark',dark);
+ document.documentElement.style.setProperty('--primary',yellow?'#e7b72f':'#10b9ad');
+ document.documentElement.style.setProperty('--primary2',yellow?'#9b7412':'#087f79');
+ document.querySelectorAll('.theme-option').forEach((b,i)=>b.classList.toggle('active',['light-teal','dark-teal','light-yellow','dark-yellow'][i]===t));
+}
+function toggleTheme(){const t=db.settings.theme||'light-teal';setTheme(t.startsWith('dark')?t.replace('dark','light'):t.replace('light','dark'))}
+function backupData(){
+ const blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='roomtech-backup.json';a.click();URL.revokeObjectURL(a.href);
+}
+function clearData(){
+ if(!confirm('تمام کاربران، کلاس‌ها و سوابق این مرورگر پاک شوند؟ این عملیات برگشت‌پذیر نیست.'))return;
+ localStorage.removeItem(DBKEY);location.reload();
+}
+init();
+</script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+</body>
+</html>
